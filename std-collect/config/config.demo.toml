@@ -1,0 +1,63 @@
+# 配置示例文件
+# 使用方式: std-collect --config config.toml --type file <command>
+
+# 输出配置
+[output]
+type = "file"
+
+[output.file]
+# 日志文件路径
+filename = "./logs/output.log"
+# 单个文件最大大小（MB），默认 100MB
+max_size = 100
+# 保留的旧文件数量，默认 3
+max_backups = 3
+# 保留天数，默认 28 天
+max_age = 28
+# 是否压缩旧文件，默认 false
+compress = true
+
+# 告警配置
+[alert]
+# 是否启用告警
+enabled = true
+# 告警类型：regex（默认，仅打印）, email（邮箱）, feishu（飞书）
+type = "regex"
+
+# 告警规则列表（所有告警类型都使用这些规则进行匹配）
+[[alert.rules]]
+name = "错误检测"
+pattern = "(?i)(error|exception|failed|failure)"
+description = "检测错误关键词"
+level = "error"
+
+[[alert.rules]]
+name = "警告检测"
+pattern = "(?i)(warning|warn|caution)"
+description = "检测警告关键词"
+level = "warning"
+
+[[alert.rules]]
+name = "关键错误"
+pattern = "(?i)(fatal|critical|panic)"
+description = "检测关键错误"
+level = "critical"
+
+# 邮箱告警配置（当 type = "email" 时使用）
+[alert.email]
+smtp_host = "smtp.example.com"
+smtp_port = 587
+username = "alert@example.com"
+password = "your_password_or_auth_code"
+from = "alert@example.com"
+to = ["admin@example.com", "ops@example.com"]
+subject = "告警通知: {{.RuleName}}"
+template = "规则: {{.RuleName}}\n级别: {{.Level}}\n内容: {{.Content}}"
+enable_tls = true
+
+# 飞书告警配置（当 type = "feishu" 时使用）
+[alert.feishu]
+webhook_url = "https://open.feishu.cn/open-apis/bot/v2/hook/xxxxx"
+secret = "your_secret_key"  # 可选，用于签名验证
+title = "告警通知: {{.RuleName}}"
+template = "规则: {{.RuleName}}\n级别: {{.Level}}\n描述: {{.Description}}\n内容: {{.Content}}"
